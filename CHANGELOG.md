@@ -1,3 +1,14 @@
+## v0.26.1 (December 01, 2026)
+
+
+IMPROVEMENTS:
+
+* go: only keep UI files needing placeholder replacement in memory; serve the rest from embed.FS [[GH-374](https://github.com/danroux/sk8l-api/issues/374)]
+
+BUG FIXES:
+
+* go: Evaluate CronJob failure status, last run status, and last run duration from the latest finished Job to prevent stuck alerts after recovery and premature failures during retry backoff [[GH-375](https://github.com/danroux/sk8l-api/issues/375)]
+
 ## v0.26.0 (November 20, 2026)
 
 BREAKING CHANGES:
