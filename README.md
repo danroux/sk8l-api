@@ -51,17 +51,16 @@ helm upgrade --install [RELEASE_NAME] sk8l/sk8l \
 --set serviceAccount.metadata.namespace.name=[NAMESPACE]
 ```
 
-### Secrets
+### TLS (Optional)
 
-#### TLS
+By default (`tls.enabled=false`), `sk8l` serves HTTP/1.1 and unencrypted HTTP/2 (`h2c`) on port `8590`.
 
-The communication between apps is encrypted.
+To enable end-to-end HTTPS, create a Kubernetes TLS secret in the release namespace and install with `--set tls.enabled=true`:
 
-To manually configure TLS, first create/retrieve a key & certificate pair. Then create TLS secrets in the namespace:
-
-```
-kubectl create secret tls -n NAMESPACE sk8l-server-cert-secret --cert=path/to/tls.cert --key=path/to/tls.key
-kubectl create secret tls -n NAMESPACE sk8l-ca-root-cert-secret --cert=ca-cert.pem --key=ca-key.pem
+```bash
+kubectl create secret tls -n NAMESPACE sk8l-server-cert-secret \
+  --cert=path/to/tls.crt \
+  --key=path/to/tls.key
 ```
 
 ## Supported Kubernetes versions
@@ -107,5 +106,5 @@ The Kubernetes community releases minor versions roughly every three months. The
 
 `sk8l` provides an official, ready-to-import Grafana dashboard located in [`dashboards/sk8l-overview.json`](dashboards/sk8l-overview.json). It includes template variables for filtering by namespace and cronjob name, cluster health KPIs, state timelines, and execution duration trends.
 
-Additionally, `sk8l-api` can generate dynamic dashboard JSON configurations via the `/api/dashboards` endpoint.
+The Helm chart also auto-provisions `dashboards/sk8l-overview.json` as a ConfigMap labeled `grafana_dashboard: "1"` (`grafanaDashboard.enabled: true` by default) for automatic discovery by Grafana sidecars (such as `kube-prometheus-stack`), and the same JSON can be copied directly from the UI's **Dashboard** view.
 
