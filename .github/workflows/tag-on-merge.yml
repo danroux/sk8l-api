@@ -51,15 +51,17 @@ jobs:
       - name: Trigger Docker Production Build
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_TITLE: "${{ github.event.pull_request.title }} (#${{ github.event.pull_request.number }})"
         run: |
           TAG="${{ steps.create-tag.outputs.tag }}"
           echo "Triggering Docker build workflow for ${TAG}..."
-          gh workflow run docker.yml --ref "${TAG}" || true
+          gh workflow run docker.yml --ref "${TAG}" -f run_title="${RUN_TITLE}" || true
 
       - name: Trigger Helm Chart Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_TITLE: "${{ github.event.pull_request.title }} (#${{ github.event.pull_request.number }})"
         run: |
           TAG="${{ steps.create-tag.outputs.tag }}"
           echo "Triggering Helm chart workflow for ${TAG}..."
-          gh workflow run helm-charts.yml --ref "${TAG}" || true
+          gh workflow run helm-charts.yml --ref "${TAG}" -f run_title="${RUN_TITLE}" || true

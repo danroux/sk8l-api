@@ -1,11 +1,17 @@
 name: helm-chart
+run-name: ${{ inputs.run_title || (github.event_name == 'workflow_dispatch' && format('helm-chart {0}', inputs.chart_version || github.ref_name)) || '' }}
+
 on:
   workflow_dispatch:
     inputs:
       chart_version:
-        description: 'Chart version number'
-        required: true
-        default: '-alpha'
+        description: 'Chart version number (defaults to Makefile CHART_VERSION_WITHOUT)'
+        required: false
+        default: ''
+      run_title:
+        description: 'Optional display title for the workflow run'
+        required: false
+        default: ''
   push:
     tags:
       - 'v[0-9]+.[0-9]+.[0-9]+'

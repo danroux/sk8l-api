@@ -1,7 +1,13 @@
 name: Build & Push images
+run-name: ${{ inputs.run_title || (github.event_name == 'workflow_dispatch' && format('Build & Push images ({0})', github.ref_name)) || '' }}
 
 on:
   workflow_dispatch:
+    inputs:
+      run_title:
+        description: 'Optional display title for the workflow run'
+        required: false
+        default: ''
   workflow_call:
     inputs:
       image_tag:
