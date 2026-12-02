@@ -3,7 +3,7 @@ name: sk8l
 version: 0.30.1
 appVersion: 0.29.1
 description: |
-  sk8l is a Cronjob/Job monitoring and visualization tool in Kubernetes. It enables users to monitor Cronjob/Job status by collecting metrics from the configured targets and publish them to prometheus.
+  sk8l is a CronJob/Job monitoring and visualization tool for Kubernetes. It monitors CronJob and Job activity and exports OpenMetrics gauges to Prometheus.
 icon: https://sk8l.io/charts/logo.png
 keywords:
   - Cronjob
@@ -22,9 +22,26 @@ maintainers:
     email: dan@sk8l.io
     url: https://sk8l.io
 annotations:
+  artifacthub.io/license: MIT
+  artifacthub.io/links: |
+    - name: Website
+      url: https://sk8l.io
+    - name: Source
+      url: https://github.com/danroux/sk8l-api
+    - name: support
+      url: https://github.com/danroux/sk8l-api/issues
   artifacthub.io/images: |
     - name: sk8l-api
       image: danroux/sk8l-api:v0.26.1
+  artifacthub.io/screenshots: |
+    - title: CronJobs Overview
+      url: https://sk8l.io/imgs/sk8l-01-cronjobs-overview.png
+    - title: CronJob Execution Details
+      url: https://sk8l.io/imgs/sk8l-02-cronjob-overview.png
+    - title: Failing CronJobs
+      url: https://sk8l.io/imgs/sk8l-03-cronjobs-failing.png
+    - title: Grafana and Prometheus Overview
+      url: https://sk8l.io/imgs/sk8l-prometheus-overview.png
   artifacthub.io/containsSecurityUpdates: "true"
   artifacthub.io/changes: |
     - kind: changed

@@ -1,0 +1,3 @@
+```release-note:doc
+helm: Update README, chart documentation, values reference, and Artifact Hub metadata
+```

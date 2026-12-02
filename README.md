@@ -1,4 +1,4 @@
-# sk8l(skål)
+# sk8l (skål)
 
 <p align="center">
   <picture>
@@ -7,104 +7,123 @@
 </p>
 
 <h3 align="center">
-  Easy Cronjob and Job workload visualization and monitoring in kubernetes
+  Kubernetes CronJob and Job workload visualization and Prometheus alerting
 </h3>
 
 <p align="center">
-| <a href="https://sk8l.io"><b>Documentation & screenshots</b></a> | <a href="https://artifacthub.io/packages/helm/sk8l/sk8l"><b>helm chart</b></a> |
-  <a href="https://artifacthub.io/packages/helm/sk8l/sk8l">
-      <img src="https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/sk8l" alt="Artifact Hub">
-  </a>
+  <a href="https://artifacthub.io/packages/helm/sk8l/sk8l"><img src="https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/sk8l" alt="Artifact Hub"></a>
+  <a href="https://github.com/danroux/sk8l-api/releases/latest"><img src="https://img.shields.io/github/v/release/danroux/sk8l-api?label=release&logo=github" alt="Latest Release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
 </p>
 
-Monitor and view your cronjobs/job activity. Use the exported prometheus metrics to get alerts when your cronjob fails, takes longer than expected or does not start when it should.
+<p align="center">
+  <a href="https://sk8l.io"><b>Website &amp; Screenshots</b></a> ·
+  <a href="https://artifacthub.io/packages/helm/sk8l/sk8l"><b>Artifact Hub</b></a> ·
+  <a href="charts/sk8l/README.md"><b>Helm Chart Docs</b></a> ·
+  <a href="https://github.com/danroux/sk8l-ui"><b>Frontend (sk8l-ui)</b></a> ·
+  <a href="CHANGELOG.md"><b>Changelog</b></a>
+</p>
 
-- Get an overview of your cronjobs running in a namespace
-- See which cronjobs run more often
-- Get a quick glimpse of a cronjob, job or pod configuration via the UI
-- Use the exported prometheus metrics:
-  - Total registered cronjobs
-  - Total completed cronjobs
-  - Total cronjobs failures
-  - Amount of current running cronjobs
-  - Total completions of a cronjobs
-  - Current duration of a running cronjob
-  - Total failures of a cronjob
-- Familiar UI, based on the open source Primer framework by github.
-  - https://primer.style/
-  - https://github.com/primer
+`sk8l` (`skål`) monitors Kubernetes `CronJob`, `Job`, and `Pod` workloads in a namespace, pairing a focused web UI with pre-computed OpenMetrics Prometheus gauges so you can inspect batch activity and alert when scheduled jobs fail, run longer than expected, or get suspended.
 
-## HELM Chart
+## Highlights
 
-https://artifacthub.io/packages/helm/sk8l/sk8l
+- **Pre-computed batch metrics:** Derives each `CronJob`'s latest finished run status, execution duration, active child `Job` count, and schedule metadata directly in memory — avoiding multi-metric PromQL joins across ephemeral `Job` series in `kube-state-metrics`.
+- **Single-binary deployment:** Runs as one lightweight container serving the embedded [GitHub Primer](https://primer.style/) web UI, Connect/gRPC-Web/gRPC API, health probes, and `/metrics` on port `8590` (`HTTP/1.1` + `h2c` by default, optional `HTTPS`).
+- **Zero external state or CRDs:** Reads live Kubernetes `batch/v1` and `core/v1` resources in memory with read-only RBAC; execution history reflects Jobs retained by `successfulJobsHistoryLimit` and `failedJobsHistoryLimit`.
+- **Turnkey Grafana dashboard:** Ships [`dashboards/sk8l-overview.json`](dashboards/sk8l-overview.json), auto-provisioned via Helm ConfigMap for Grafana sidecar discovery or copyable from the UI.
 
-```
-helm repo add sk8l https://sk8l.io/charts
-helm repo update
+## Quickstart
 
-helm search repo sk8l
+Full chart documentation, configuration parameters, RBAC, TLS, NetworkPolicy, and upgrade notes are published on **[Artifact Hub (`sk8l/sk8l`)](https://artifacthub.io/packages/helm/sk8l/sk8l)** and in [`charts/sk8l/README.md`](charts/sk8l/README.md).
 
-helm upgrade --install [RELEASE_NAME] sk8l/sk8l \
---namespace sk8l \
---create-namespace=true \
---set namespace.name=[NAMESPACE] \
---set serviceAccount.metadata.namespace.name=[NAMESPACE]
-```
-
-### TLS (Optional)
-
-By default (`tls.enabled=false`), `sk8l` serves HTTP/1.1 and unencrypted HTTP/2 (`h2c`) on port `8590`.
-
-To enable end-to-end HTTPS, create a Kubernetes TLS secret in the release namespace and install with `--set tls.enabled=true`:
+### Install with Helm
 
 ```bash
-kubectl create secret tls -n NAMESPACE sk8l-server-cert-secret \
-  --cert=path/to/tls.crt \
-  --key=path/to/tls.key
+helm upgrade --install sk8l oci://ghcr.io/danroux/sk8l/sk8l \
+  --namespace sk8l \
+  --create-namespace
+
+kubectl -n sk8l port-forward svc/sk8l 8590:8590
 ```
 
-## Supported Kubernetes versions
+Open `http://localhost:8590` in your browser.
 
-The Kubernetes community releases minor versions roughly every three months. These are the versions currently supported and tested against.
+### Try Locally with `kind`
 
-| Version       | Tested Version |
-| ------------- | -------------- |
-| v1.37         | v1.37.0        |
-| v1.36         | v1.36.4        |
-| v1.35         | v1.35.8        |
-| v1.34         | v1.34.11       |
+Spin up a local [`kind`](https://kind.sigs.k8s.io/) cluster populated with sample `CronJob` and `Job` workloads in under a minute:
 
-## Prometheus metrics
+```bash
+kind create cluster --name sk8l-demo
 
-`sk8l` exports standard OpenMetrics Prometheus metrics with dimensional labels for cluster-wide and per-cronjob observability:
+helm upgrade --install sk8l oci://ghcr.io/danroux/sk8l/sk8l \
+  --namespace sk8l \
+  --create-namespace
+
+kubectl apply -n sk8l \
+  -f https://raw.githubusercontent.com/danroux/sk8l-api/main/testdata/sk8l-cronjobs.yml \
+  -f https://raw.githubusercontent.com/danroux/sk8l-api/main/testdata/sk8l-demo-job.yml
+
+kubectl wait -n sk8l --for=condition=ready pod -l app.kubernetes.io/pod=sk8l-api --timeout=120s
+kubectl -n sk8l port-forward svc/sk8l 8590:8590
+```
+
+Visit `http://localhost:8590` to inspect the running workloads, and tear down when finished:
+
+```bash
+kind delete cluster --name sk8l-demo
+```
+
+## Prometheus Metrics
+
+`sk8l` exposes OpenMetrics gauges on `/metrics` (port `8590`):
 
 | Metric Name | Type | Labels | Description |
-|:---|:---|:---|:---|
-| `sk8l_cronjobs_count` | Gauge | `namespace`, `status` (`registered`, `running`, `failing`, `completed`) | Current count of cronjobs by namespace and status |
-| `sk8l_cronjob_last_run_status` | Gauge | `namespace`, `cronjob`, `status` (`succeeded`, `failed`) | Status of the latest execution (1 if active, 0 otherwise) |
-| `sk8l_cronjob_last_run_duration_seconds` | Gauge | `namespace`, `cronjob` | Duration in seconds of the latest execution |
-| `sk8l_cronjob_active_jobs` | Gauge | `namespace`, `cronjob` | Number of currently active child jobs |
-| `sk8l_cronjob_jobs_count` | Gauge | `namespace`, `cronjob`, `status` (`succeeded`, `failed`) | Retained child jobs count by completion status |
-| `sk8l_cronjob_info` | Gauge | `namespace`, `cronjob`, `schedule`, `suspend` | CronJob metadata and configuration (value = 1) |
+| :--- | :--- | :--- | :--- |
+| `sk8l_cronjobs_count` | Gauge | `namespace`, `status` (`registered`, `running`, `failing`, `completed`) | Current count of CronJobs by namespace and status |
+| `sk8l_cronjob_last_run_status` | Gauge | `namespace`, `cronjob`, `status` (`succeeded`, `failed`) | Status of the most recent finished execution (`1` if matching, `0` otherwise; `0` for both until first completion) |
+| `sk8l_cronjob_last_run_duration_seconds` | Gauge | `namespace`, `cronjob` | Duration in seconds of the most recent finished execution |
+| `sk8l_cronjob_active_jobs` | Gauge | `namespace`, `cronjob` | Number of currently active child Jobs |
+| `sk8l_cronjob_jobs_count` | Gauge | `namespace`, `cronjob`, `status` (`succeeded`, `failed`) | Retained child Jobs count by completion status |
+| `sk8l_cronjob_info` | Gauge | `namespace`, `cronjob`, `schedule`, `suspend` | CronJob schedule and suspend state (`1` constant value) |
 
 ### Example PromQL Queries
 
-* **Alert on any failing CronJob:**
+- **Alert on a failing CronJob:**
   ```promql
   sk8l_cronjob_last_run_status{status="failed"} == 1
   ```
-* **Cluster-wide failing CronJobs count:**
+- **Count failing CronJobs:**
   ```promql
   sum(sk8l_cronjobs_count{status="failing"})
   ```
-* **Top 5 slowest CronJobs:**
+- **Top 5 slowest CronJobs:**
   ```promql
   topk(5, sk8l_cronjob_last_run_duration_seconds)
+  ```
+- **Suspended CronJobs:**
+  ```promql
+  sk8l_cronjob_info{suspend="true"} == 1
   ```
 
 ## Grafana Dashboard
 
-`sk8l` provides an official, ready-to-import Grafana dashboard located in [`dashboards/sk8l-overview.json`](dashboards/sk8l-overview.json). It includes template variables for filtering by namespace and cronjob name, cluster health KPIs, state timelines, and execution duration trends.
+`sk8l` includes a pre-built Grafana dashboard at [`dashboards/sk8l-overview.json`](dashboards/sk8l-overview.json) with `namespace` and `cronjob` template filters, status KPIs, state timelines, and execution duration panels:
 
-The Helm chart also auto-provisions `dashboards/sk8l-overview.json` as a ConfigMap labeled `grafana_dashboard: "1"` (`grafanaDashboard.enabled: true` by default) for automatic discovery by Grafana sidecars (such as `kube-prometheus-stack`), and the same JSON can be copied directly from the UI's **Dashboard** view.
+- **Automatic Helm provisioning:** Enabled by default (`grafanaDashboard.enabled: true`), creating a `ConfigMap` labeled `grafana_dashboard: "1"` for Grafana sidecar discovery (such as `kube-prometheus-stack`).
+- **Manual import:** Copy the JSON from [`dashboards/sk8l-overview.json`](dashboards/sk8l-overview.json) or directly from the **Dashboard** modal in the `sk8l` web UI.
 
+## Supported Kubernetes Versions
+
+`sk8l` is tested in CI against the following Kubernetes versions:
+
+| Minor Version | Tested Release |
+| :--- | :--- |
+| `v1.37` | `v1.37.0` |
+| `v1.36` | `v1.36.4` |
+| `v1.35` | `v1.35.8` |
+| `v1.34` | `v1.34.11` |
+
+## License
+
+Licensed under the [MIT License](LICENSE).
