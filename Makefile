@@ -17,7 +17,7 @@ API_VERSION_PATCH ?= 1
 
 CHART_VERSION_MAJOR ?= 0
 CHART_VERSION_MINOR ?= 30
-CHART_VERSION_PATCH ?= 1
+CHART_VERSION_PATCH ?= 2
 
 API_WITHOUT ?= $(API_VERSION_MAJOR).$(API_VERSION_MINOR).$(API_VERSION_PATCH)
 API_VERSION ?= v$(API_WITHOUT)
@@ -129,9 +129,9 @@ metrics-smoke-tests: # metrics-smoke-tests
 	for i in $$(seq 1 45); do \
 	  curl $$curl_tls -s "$$scheme://localhost:8590/metrics" > current_state.txt 2>/dev/null || true; \
 	  if ./ci/check_strings_in_file.sh > job_output.txt 2>&1; then \
-	    echo "Smoke tests passed in $${i} polling attempt(s)."; \
-	    passed=1; \
-	    break; \
+		echo "Smoke tests passed in $${i} polling attempt(s)."; \
+		passed=1; \
+		break; \
 	  fi; \
 	  sleep 2; \
 	done; \
@@ -147,7 +147,6 @@ api-smoke-tests: # api-smoke-tests
 GITHUB_PR_IMAGE_TAG ?=''
 update-config-files: # update-config-files
 	./ci/update_config_files.sh $(GITHUB_PR_IMAGE_TAG)
-
 
 helm-push:
 	helm push charts/repo/sk8l-$(CHART_VER_WO).tgz oci://ghcr.io/danroux/sk8l

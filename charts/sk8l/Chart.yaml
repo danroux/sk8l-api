@@ -1,9 +1,9 @@
 apiVersion: v2
 name: sk8l
-version: 0.30.1
+version: 0.30.2
 appVersion: 0.29.1
 description: |
-  sk8l is a Cronjob/Job monitoring and visualization tool in Kubernetes. It enables users to monitor Cronjob/Job status by collecting metrics from the configured targets and publish them to prometheus.
+  sk8l is a CronJob/Job monitoring and visualization tool for Kubernetes. It monitors CronJob and Job activity and exports OpenMetrics gauges to Prometheus.
 icon: https://sk8l.io/charts/logo.png
 keywords:
   - Cronjob
@@ -22,20 +22,31 @@ maintainers:
     email: dan@sk8l.io
     url: https://sk8l.io
 annotations:
+  artifacthub.io/license: MIT
+  artifacthub.io/links: |
+    - name: Website
+      url: https://sk8l.io
+    - name: Source
+      url: https://github.com/danroux/sk8l-api
+    - name: support
+      url: https://github.com/danroux/sk8l-api/issues
   artifacthub.io/images: |
     - name: sk8l-api
       image: danroux/sk8l-api:v0.26.1
-  artifacthub.io/containsSecurityUpdates: "true"
+  artifacthub.io/screenshots: |
+    - title: CronJobs Overview
+      url: https://sk8l.io/imgs/sk8l-01-cronjobs-overview.png
+    - title: CronJob Execution Details
+      url: https://sk8l.io/imgs/sk8l-02-cronjob-overview.png
+    - title: Failing CronJobs
+      url: https://sk8l.io/imgs/sk8l-03-cronjobs-failing.png
+    - title: Grafana and Prometheus Overview
+      url: https://sk8l.io/imgs/sk8l-prometheus-overview.png
+  artifacthub.io/containsSecurityUpdates: "false"
   artifacthub.io/changes: |
+    - kind: added
+      description: "helm: Add post-install NOTES.txt instructions and Artifact Hub license, links, and screenshot metadata"
     - kind: changed
-      description: "go: only keep UI files needing placeholder replacement in memory; serve the rest from embed.FS"
-    - kind: fixed
-      description: "go: Evaluate CronJob failure status, last run status, and last run duration from the latest finished Job to prevent stuck alerts after recovery and premature failures during retry backoff"
-    - kind: changed
-      description: "ui: Switch Shiki to @shikijs/core with the JS regex engine and only yaml, json, and github-light grammars (~12 MB to 188 KB)"
-    - kind: changed
-      description: "ui/ci/dependabot: npm:(deps): bump cronstrue from 3.38.0 to 3.43.0"
-    - kind: changed
-      description: "ui/ci/dependabot: npm:(deps): bump rollup from 4.67.4 to 4.68.8"
-    - kind: changed
-      description: "ui/ci/dependabot: npm:(deps-dev): bump @vitejs/plugin-vue from 6.0.10 to 6.0.11"
+      description: "helm: Overhaul chart README with OCI usage, operational guide, and grouped values reference"
+    - kind: removed
+      description: "helm: Remove empty test-connection.yaml template"
