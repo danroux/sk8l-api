@@ -1,0 +1,17 @@
+{{- $ns := include "sk8l.namespace" . -}}
+{{- $port := 8590 -}}
+{{- if and .Values.service .Values.service.ports (gt (len .Values.service.ports) 0) -}}
+{{- $port = (index .Values.service.ports 0).port | default 8590 -}}
+{{- end -}}
+{{- $tlsEnabled := false -}}
+{{- if .Values.tls -}}
+{{- $tlsEnabled = .Values.tls.enabled | default false -}}
+{{- end -}}
+{{- $scheme := ternary "https" "http" $tlsEnabled -}}
+sk8l has been deployed to namespace "{{ $ns }}".
+
+Access the web UI locally:
+
+  kubectl -n {{ $ns }} port-forward svc/sk8l {{ $port }}:{{ $port }}
+
+Then open {{ $scheme }}://localhost:{{ $port }}

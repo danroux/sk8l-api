@@ -40,7 +40,7 @@ To pin a specific chart version or inspect default values before installing:
 helm show values oci://ghcr.io/danroux/sk8l/sk8l
 
 helm upgrade --install sk8l oci://ghcr.io/danroux/sk8l/sk8l \
-  --version 0.30.1 \
+  --version 0.30.2 \
   --namespace sk8l \
   --create-namespace \
   -f values.yaml
