@@ -151,17 +151,10 @@ When `grafanaDashboard.enabled: true` (default), the chart creates a `ConfigMap`
 
 ## Values Reference
 
+### Application and TLS
+
 | Parameter | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `namespace.create` | bool | `false` | Create a Kubernetes `Namespace` resource via the chart |
-| `namespace.name` | string | `""` | Override `.Release.Namespace` when set |
-| `namespace.labels` | object | `{}` | Labels added to the chart-managed `Namespace` |
-| `rbac.create` | bool | `true` | Create `Role`/`ClusterRole` and `RoleBinding`/`ClusterRoleBinding` |
-| `rbac.clusterWide` | bool | `false` | Create `ClusterRole`/`ClusterRoleBinding` instead of namespaced `Role`/`RoleBinding` |
-| `serviceAccount.create` | bool | `true` | Create a dedicated `ServiceAccount` |
-| `serviceAccount.metadata.name` | string | `"sk8l"` | Name of the `ServiceAccount` to create or bind |
-| `serviceAccount.metadata.labels` | object | `{name: "sk8l"}` | Labels added to the `ServiceAccount` |
-| `serviceAccount.metadata.annotations` | object | `{}` | Annotations added to the `ServiceAccount` |
 | `sk8lApi.image` | string | `"danroux/sk8l-api"` | Container image repository for `sk8l-api` |
 | `sk8lApi.imageTag` | string | `"v0.26.1"` | Container image tag for `sk8l-api` |
 | `sk8lApi.imagePullPolicy` | string | `""` | Image pull policy (defaults to `"IfNotPresent"` in template) |
@@ -175,8 +168,25 @@ When `grafanaDashboard.enabled: true` (default), the chart creates a `ConfigMap`
 | `sk8lApi.volumes` | list | `[]` | Extra `volumes` appended to the `sk8l-api` pod spec |
 | `tls.enabled` | bool | `false` | Serve HTTPS on port `8590` using `tls.secretName` (`false` serves `HTTP/1.1` + `h2c`) |
 | `tls.secretName` | string | `"sk8l-server-cert-secret"` | Kubernetes `tls` Secret (`tls.crt` and `tls.key`) mounted when `tls.enabled=true` |
-| `securityContext.pod` | object | `{runAsNonRoot: true}` | Pod-level security context |
-| `securityContext.container` | object | *(restricted)* | Container security context (`readOnlyRootFilesystem: true`, `allowPrivilegeEscalation: false`, drop `ALL`, `RuntimeDefault`) |
+
+### Namespace, RBAC, and ServiceAccount
+
+| Parameter | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `namespace.create` | bool | `false` | Create a Kubernetes `Namespace` resource via the chart |
+| `namespace.name` | string | `""` | Override `.Release.Namespace` when set |
+| `namespace.labels` | object | `{}` | Labels added to the chart-managed `Namespace` |
+| `rbac.create` | bool | `true` | Create `Role`/`ClusterRole` and `RoleBinding`/`ClusterRoleBinding` |
+| `rbac.clusterWide` | bool | `false` | Create `ClusterRole`/`ClusterRoleBinding` instead of namespaced `Role`/`RoleBinding` |
+| `serviceAccount.create` | bool | `true` | Create a dedicated `ServiceAccount` |
+| `serviceAccount.metadata.name` | string | `"sk8l"` | Name of the `ServiceAccount` to create or bind |
+| `serviceAccount.metadata.labels` | object | `{name: "sk8l"}` | Labels added to the `ServiceAccount` |
+| `serviceAccount.metadata.annotations` | object | `{}` | Annotations added to the `ServiceAccount` |
+
+### Service and NetworkPolicy
+
+| Parameter | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
 | `service.annotations` | list/object | `[]` | Annotations added to `Service/sk8l` |
 | `service.type` | string | `"ClusterIP"` | Kubernetes `Service` type (`ClusterIP`, `NodePort`, `LoadBalancer`) |
 | `service.labels` | object | `{"app.kubernetes.io/name": "sk8l"}` | Labels added to `Service/sk8l` |
@@ -184,11 +194,23 @@ When `grafanaDashboard.enabled: true` (default), the chart creates a `ConfigMap`
 | `networkPolicy.enabled` | bool | `true` | Render `NetworkPolicy` resources in the release namespace |
 | `networkPolicy.ingressFrom` | list | `[]` | `from` peers allowed to reach TCP port `8590` (`[]` allows any in-cluster source) |
 | `networkPolicy.apiserverPolicy` | object | *(see `values.yaml`)* | Ingress/egress rules for Kubernetes API server connectivity |
+
+### Grafana Dashboard
+
+| Parameter | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
 | `grafanaDashboard.enabled` | bool | `true` | Create Grafana sidecar `ConfigMap` containing `sk8l-overview.json` |
 | `grafanaDashboard.namespace` | string | `""` | Namespace for the dashboard `ConfigMap` (`""` uses the release namespace) |
 | `grafanaDashboard.labels` | object | `{grafana_dashboard: "1"}` | Labels applied to the dashboard `ConfigMap` |
 | `grafanaDashboard.folder` | string | `"sk8l"` | Value set on `grafana_folder` annotation |
 | `grafanaDashboard.annotations` | object | `{}` | Extra annotations added to the dashboard `ConfigMap` |
+
+### Pod Security and Scheduling
+
+| Parameter | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `securityContext.pod` | object | `{runAsNonRoot: true}` | Pod-level security context |
+| `securityContext.container` | object | *(restricted)* | Container security context (`readOnlyRootFilesystem: true`, `allowPrivilegeEscalation: false`, drop `ALL`, `RuntimeDefault`) |
 | `resources` | object | `{}` | CPU and memory requests/limits for `sk8l-api` |
 | `nodeSelector` | object | `{}` | Node labels for pod scheduling |
 | `tolerations` | list | `[]` | Pod scheduling tolerations |

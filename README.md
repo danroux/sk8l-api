@@ -11,6 +11,7 @@
 </h3>
 
 <p align="center">
+  <a href="https://github.com/danroux/sk8l-api/actions/workflows/golang.yml"><img src="https://github.com/danroux/sk8l-api/actions/workflows/golang.yml/badge.svg?branch=main" alt="Go CI"></a>
   <a href="https://artifacthub.io/packages/helm/sk8l/sk8l"><img src="https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/sk8l" alt="Artifact Hub"></a>
   <a href="https://github.com/danroux/sk8l-api/releases/latest"><img src="https://img.shields.io/github/v/release/danroux/sk8l-api?label=release&logo=github" alt="Latest Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
@@ -24,18 +25,22 @@
   <a href="CHANGELOG.md"><b>Changelog</b></a>
 </p>
 
-`sk8l` (`skål`) monitors Kubernetes `CronJob`, `Job`, and `Pod` workloads in a namespace, pairing a focused web UI with pre-computed OpenMetrics Prometheus gauges so you can inspect batch activity and alert when scheduled jobs fail, run longer than expected, or get suspended.
+`sk8l` (`skål`) monitors Kubernetes `CronJob`, `Job`, and `Pod` activity in a namespace, with a web UI built on [GitHub Primer](https://primer.style/) and Prometheus metrics for alerting when scheduled jobs fail, run slow, or are suspended.
 
-## Highlights
+- Inspect `CronJob` schedules, active and historical `Job` runs, and `Pod` configurations in the UI
+- Alert on failed runs, slow executions, and suspended schedules using Prometheus gauges (without multi-metric PromQL joins across child `Job` series)
+- Use the included Grafana dashboard via automatic Helm sidecar provisioning or JSON import
+- Runs on `linux/amd64` and `linux/arm64` with no external database or CRDs
 
-- **Pre-computed batch metrics:** Derives each `CronJob`'s latest finished run status, execution duration, active child `Job` count, and schedule metadata directly in memory — avoiding multi-metric PromQL joins across ephemeral `Job` series in `kube-state-metrics`.
-- **Single-binary deployment:** Runs as one lightweight container serving the embedded [GitHub Primer](https://primer.style/) web UI, Connect/gRPC-Web/gRPC API, health probes, and `/metrics` on port `8590` (`HTTP/1.1` + `h2c` by default, optional `HTTPS`).
-- **Zero external state or CRDs:** Reads live Kubernetes `batch/v1` and `core/v1` resources in memory with read-only RBAC; execution history reflects Jobs retained by `successfulJobsHistoryLimit` and `failedJobsHistoryLimit`.
-- **Turnkey Grafana dashboard:** Ships [`dashboards/sk8l-overview.json`](dashboards/sk8l-overview.json), auto-provisioned via Helm ConfigMap for Grafana sidecar discovery or copyable from the UI.
+<p align="center">
+  <a href="https://sk8l.io">
+    <img src="https://sk8l.io/imgs/sk8l-01-cronjobs-overview.png" alt="sk8l CronJobs Overview" width="100%" />
+  </a>
+</p>
 
 ## Quickstart
 
-Full chart documentation, configuration parameters, RBAC, TLS, NetworkPolicy, and upgrade notes are published on **[Artifact Hub (`sk8l/sk8l`)](https://artifacthub.io/packages/helm/sk8l/sk8l)** and in [`charts/sk8l/README.md`](charts/sk8l/README.md).
+See [Artifact Hub](https://artifacthub.io/packages/helm/sk8l/sk8l) or [`charts/sk8l/README.md`](charts/sk8l/README.md) for chart configuration and values.
 
 ### Install with Helm
 
@@ -51,7 +56,7 @@ Open `http://localhost:8590` in your browser.
 
 ### Try Locally with `kind`
 
-Spin up a local [`kind`](https://kind.sigs.k8s.io/) cluster populated with sample `CronJob` and `Job` workloads in under a minute:
+Spin up a local [`kind`](https://kind.sigs.k8s.io/) cluster with sample `CronJob` and `Job` workloads in under a minute:
 
 ```bash
 kind create cluster --name sk8l-demo
@@ -76,7 +81,7 @@ kind delete cluster --name sk8l-demo
 
 ## Prometheus Metrics
 
-`sk8l` exposes OpenMetrics gauges on `/metrics` (port `8590`):
+`sk8l` exposes OpenMetrics gauges on `/metrics` (port `8590`). See [`charts/sk8l/README.md`](charts/sk8l/README.md#prometheus-and-grafana-integration) for Prometheus scrape configuration.
 
 | Metric Name | Type | Labels | Description |
 | :--- | :--- | :--- | :--- |
@@ -108,10 +113,10 @@ kind delete cluster --name sk8l-demo
 
 ## Grafana Dashboard
 
-`sk8l` includes a pre-built Grafana dashboard at [`dashboards/sk8l-overview.json`](dashboards/sk8l-overview.json) with `namespace` and `cronjob` template filters, status KPIs, state timelines, and execution duration panels:
+`sk8l` includes a Grafana dashboard at [`dashboards/sk8l-overview.json`](dashboards/sk8l-overview.json) with `namespace` and `cronjob` filters, status KPIs, state timelines, and execution duration panels:
 
 - **Automatic Helm provisioning:** Enabled by default (`grafanaDashboard.enabled: true`), creating a `ConfigMap` labeled `grafana_dashboard: "1"` for Grafana sidecar discovery (such as `kube-prometheus-stack`).
-- **Manual import:** Copy the JSON from [`dashboards/sk8l-overview.json`](dashboards/sk8l-overview.json) or directly from the **Dashboard** modal in the `sk8l` web UI.
+- **Manual import:** Copy the JSON from [`dashboards/sk8l-overview.json`](dashboards/sk8l-overview.json) or from the **Dashboard** modal in the `sk8l` web UI.
 
 ## Supported Kubernetes Versions
 

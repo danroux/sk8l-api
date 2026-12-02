@@ -1,3 +1,6 @@
+```release-note:enhancement
+helm: Add post-install NOTES.txt instructions and remove empty test-connection.yaml
+```
 ```release-note:doc
 helm: Update README, chart documentation, values reference, and Artifact Hub metadata
 ```
