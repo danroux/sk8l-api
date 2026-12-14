@@ -2,7 +2,7 @@ ARG UI_IMAGE=danroux/sk8l-ui:v0.22.1
 
 FROM --platform=$BUILDPLATFORM ${UI_IMAGE} AS ui
 
-FROM --platform=$BUILDPLATFORM golang:1.27.4 AS build
+FROM --platform=$BUILDPLATFORM golang:1.27.5 AS build
 
 WORKDIR /src/
 
